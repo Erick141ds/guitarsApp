@@ -2,7 +2,7 @@ import { db } from './guitarras.js';
 
 const divContainer = document.querySelector('main div');
 const carritoContainer = document.querySelector('#carrito');
-const carrito =[]
+let carrito =[]
 
 const createDiv = (guitar) => {
     const div = document.createElement('div');
@@ -29,6 +29,30 @@ db.forEach( guitar => {
 divContainer.appendChild( createDiv(guitar) );
 })
 
+const carritoCliked = (e) => {
+    if(e.target.classList.contains('btn')){
+        const btn = e.target.innerText
+        const idCarrito = e.target
+        .parentElement
+        .parentElement.getAttribute('data-id')
+    const idxCarrito = carrito
+        .findIndex(g => g.id === Number (idCarrito))
+    if(btn === '-'){
+        if(carrito [idxCarrito].cantidad > 1){
+            carrito[idxCarrito].cantidad--
+        }
+    } else if (btn === '+'){
+        if(carrito[idxCarrito].cantidad < 10){
+            carrito[idxCarrito].cantidad++
+        }
+    } else if (btn === 'X'){
+        carrito = carrito.filter( g => g.id !== Number(idCarrito))
+    }else if (btn === 'VACIAR CARRITO'){
+        carrito = []
+    }
+    createCart(carrito)
+    }
+}
 const createCart = (carrito) =>{
     const p = '<p class="text-center">El carrito esta vacio</p>' 
     let total = 0
@@ -45,7 +69,7 @@ let html = `<table class="w-100 table">
                             <tbody>`
     carrito.forEach(g=>{
         total += g.precio * g.cantidad
-        html+= `<tr>
+        html+= `<tr data-id="${g.id}">
                     <td>
                         <img class="img-fluid" src="./img/${g.imagen}.jpg" alt="imagen guitarra">
                     </td>
@@ -111,3 +135,4 @@ createCart(carrito)
 
 
 divContainer.addEventListener('click', cardClicked)
+carritoContainer.addEventListener('click', carritoCliked)
