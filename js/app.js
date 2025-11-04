@@ -2,6 +2,8 @@ import { db } from './guitarras.js';
 
 const divContainer = document.querySelector('main div');
 const carritoContainer = document.querySelector('#carrito');
+const buttonVai = document.querySelector('#button-vai');
+
 let carrito =[]
 
 const createDiv = (guitar) => {
@@ -29,6 +31,19 @@ db.forEach( guitar => {
 divContainer.appendChild( createDiv(guitar) );
 })
 
+const obtieneCarrito = () => {
+    const carritoStorage = localStorage.getItem('carrito')
+    if(carritoStorage){
+        carrito = JSON.parse(carritoStorage)
+    } else {
+        carrito = []
+    }
+}
+
+const GuardaCarrito = () => {
+    localStorage.setItem('carrito', JSON.stringify(carrito))
+}
+
 const carritoCliked = (e) => {
     if(e.target.classList.contains('btn')){
         const btn = e.target.innerText
@@ -50,6 +65,7 @@ const carritoCliked = (e) => {
     }else if (btn === 'VACIAR CARRITO'){
         carrito = []
     }
+    GuardaCarrito()
     createCart(carrito)
     }
 }
@@ -125,14 +141,19 @@ const cardClicked = (e) => {
             cantidad: 1
         })
         } else {
+            if( carrito[idxGuitars].cantidad < 10){
             carrito[idxGuitars].cantidad++
+            }
         }
+        GuardaCarrito()
         createCart(carrito);
     }
 }
 
+obtieneCarrito()
 createCart(carrito)
 
 
 divContainer.addEventListener('click', cardClicked)
 carritoContainer.addEventListener('click', carritoCliked)
+buttonVai.addEventListener('click', cardClicked)
